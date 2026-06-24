@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ทุกเหรียญ 2021 — เทียบ v2 vs v3 (ขายไม้ชั้นบนสุด)</title>
+<style>
+:root {
+  --bg:#0a0e14; --card:#131a24; --border:#1f2937;
+  --text:#e2e8f0; --muted:#94a3b8; --dim:#64748b;
+  --green:#34d399; --red:#f87171; --accent:#38bdf8; --amber:#fbbf24;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:'IBM Plex Mono','Consolas',monospace; padding:28px 20px; line-height:1.5; }
+.head { max-width:1100px; margin:0 auto 24px; }
+h1 { font-size:1.5rem; font-weight:600; color:var(--accent); margin-bottom:8px; }
+.subtitle { color:var(--muted); font-size:0.85rem; }
+.legend { margin-top:14px; display:flex; gap:18px; flex-wrap:wrap; font-size:0.76rem; color:var(--dim); }
+.legend span { display:flex; align-items:center; gap:6px; }
+.dot { width:10px; height:10px; border-radius:2px; display:inline-block; }
+.kpis { max-width:1100px; margin:0 auto 28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.kpi .lab { font-size:0.72rem; color:var(--dim); margin-bottom:6px; }
+.kpi .val { font-size:0.95rem; }
+.kpi .v2 { color:var(--red); } .kpi .v3 { color:var(--green); } .kpi .ar { color:var(--dim); padding:0 6px; }
+.section { max-width:1100px; margin:0 auto 36px; }
+h2 { font-size:1.05rem; font-weight:600; color:var(--amber); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:0.8rem; background:var(--card); border-radius:10px; overflow:hidden; }
+thead th { background:#0f1620; color:var(--muted); font-weight:500; padding:9px 10px; text-align:center; border-bottom:1px solid var(--border); font-size:0.72rem; }
+thead th.sub { font-size:0.68rem; color:var(--dim); padding:5px 10px; font-weight:400; }
+tbody td { padding:7px 10px; text-align:center; border-bottom:1px solid #161e2a; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr.changed { background:rgba(56,189,248,0.04); }
+tbody tr.grouptop td { border-top:2px solid var(--border); }
+tbody tr:hover { background:rgba(56,189,248,0.08); }
+.pair { text-align:left; color:var(--text); font-weight:500; }
+.num { font-variant-numeric:tabular-nums; }
+.arrow { color:var(--dim); }
+.held-o { color:var(--red); }
+.held-n { color:var(--green); font-weight:600; }
+.held-real { color:var(--amber); font-weight:600; }
+.unreal-o { color:var(--red); }
+.unreal-n { color:var(--green); }
+.drop { color:var(--amber); font-size:0.74rem; }
+.real-o { color:var(--muted); }
+.real-n { color:var(--text); }
+.net-o { color:var(--red); }
+.net-n { color:var(--green); }
+.note { max-width:1100px; margin:0 auto; padding:16px 18px; background:var(--card); border-radius:10px; border-left:3px solid var(--accent); font-size:0.82rem; color:var(--muted); line-height:1.7; }
+.note b { color:var(--text); font-weight:600; }
+.note .hl { color:var(--green); } .note .warn { color:var(--amber); }
+</style>
+</head>
+<body>
+<div class="head">
+<h1>ทุกเหรียญ 2021 — เทียบ v2 vs v3 (Sell Logic: ขายไม้ชั้นบนสุด)</h1>
+<div class="subtitle">12 pairs (ปี 2021 ขาด SOL/THB + TRX/THB — Bitkub ยังไม่เปิดเทรด) · grid 40–120 · fee 0.125% · v3 เพิ่ม sell target เหนือ grid_max → ราคาทะลุเพดานก็ขายออก</div>
+<div class="legend">
+<span><span class="dot" style="background:var(--red)"></span>v2 (เหลือไม้ชั้นบนสุด)</span>
+<span><span class="dot" style="background:var(--green)"></span>v3 held=0 (ขายออกหมด)</span>
+<span><span class="dot" style="background:var(--amber)"></span>v3 ยังค้าง = ติดดอยจริง (ราคาในกรอบ)</span>
+<span><span class="dot" style="background:rgba(56,189,248,0.3)"></span>แถวที่เปลี่ยน</span>
+</div>
+</div>
+<div class="kpis">
+<div class="kpi"><div class="lab">-50/+100 · configs ที่ยังมีไม้ค้าง</div><div class="val"><span class="v2">60</span><span class="ar">→</span><span class="v3">10</span> <span style="color:var(--dim)">/ 60</span></div></div>
+<div class="kpi"><div class="lab">-50/+100 · รวม unrealized</div><div class="val"><span class="v2">2,257,186</span><span class="ar">→</span><span class="v3">-43,071</span></div></div>
+<div class="kpi"><div class="lab">-50/+50 · configs ที่ยังมีไม้ค้าง</div><div class="val"><span class="v2">60</span><span class="ar">→</span><span class="v3">0</span> <span style="color:var(--dim)">/ 60</span></div></div>
+<div class="kpi"><div class="lab">-50/+50 · รวม unrealized</div><div class="val"><span class="v2">3,182,825</span><span class="ar">→</span><span class="v3">0</span></div></div>
+</div>
+<div class="section">
+<h2>Price Range -50/+100</h2>
+<table>
+<thead>
+<tr>
+<th rowspan="2">Pair</th><th rowspan="2">Grid</th>
+<th colspan="3">ไม้ค้าง (held)</th>
+<th colspan="3">Unrealized</th>
+<th colspan="2">Realized</th>
+<th colspan="2">Net PnL %</th>
+</tr>
+<tr>
+<th class="sub">v2</th><th class="sub"></th><th class="sub">v3</th>
+<th class="sub">v2</th><th class="sub">v3</th><th class="sub">เปลี่ยน</th>
+<th class="sub">v2</th><th class="sub">v3</th>
+<th class="sub">v2</th><th class="sub">v3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="changed grouptop">
+<td class="pair">BNB_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">169,269</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">73,377</td>
+<td class="num real-n">73,774</td>
+<td class="num net-o">+24.3%</td>
+<td class="num net-n">+7.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">112,846</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">77,767</td>
+<td class="num real-n">77,920</td>
+<td class="num net-o">+19.1%</td>
+<td class="num net-n">+7.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">84,634</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">77,488</td>
+<td class="num real-n">77,712</td>
+<td class="num net-o">+16.2%</td>
+<td class="num net-n">+7.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">67,708</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">80,039</td>
+<td class="num real-n">80,205</td>
+<td class="num net-o">+14.8%</td>
+<td class="num net-n">+8.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">56,423</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">82,229</td>
+<td class="num real-n">82,401</td>
+<td class="num net-o">+13.9%</td>
+<td class="num net-n">+8.2%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">BNB_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">4,607</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,022</td>
+<td class="num real-n">2,047</td>
+<td class="num net-o">+21.0%</td>
+<td class="num net-n">+6.5%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">3,071</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,859</td>
+<td class="num real-n">1,869</td>
+<td class="num net-o">+15.6%</td>
+<td class="num net-n">+5.9%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">2,303</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,702</td>
+<td class="num real-n">1,714</td>
+<td class="num net-o">+12.7%</td>
+<td class="num net-n">+5.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,843</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,493</td>
+<td class="num real-n">1,504</td>
+<td class="num net-o">+10.6%</td>
+<td class="num net-n">+4.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,536</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,405</td>
+<td class="num real-n">1,414</td>
+<td class="num net-o">+9.3%</td>
+<td class="num net-n">+4.5%</td>
+</tr>
+<tr class="same grouptop">
+<td class="pair">BTC_THB</td>
+<td class="num">40</td>
+<td class="num held-o">6</td>
+<td class="num arrow">→</td>
+<td class="num held-real">6</td>
+<td class="num unreal-o">-8,139</td>
+<td class="num unreal-n">-8,139</td>
+<td class="num drop">—</td>
+<td class="num real-o">301,420</td>
+<td class="num real-n">312,352</td>
+<td class="num net-o">+29.3%</td>
+<td class="num net-n">+30.4%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_THB</td>
+<td class="num">60</td>
+<td class="num held-o">9</td>
+<td class="num arrow">→</td>
+<td class="num held-real">9</td>
+<td class="num unreal-o">-7,724</td>
+<td class="num unreal-n">-7,724</td>
+<td class="num drop">—</td>
+<td class="num real-o">299,433</td>
+<td class="num real-n">306,041</td>
+<td class="num net-o">+29.2%</td>
+<td class="num net-n">+29.8%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_THB</td>
+<td class="num">80</td>
+<td class="num held-o">11</td>
+<td class="num arrow">→</td>
+<td class="num held-real">11</td>
+<td class="num unreal-o">-7,570</td>
+<td class="num unreal-n">-7,570</td>
+<td class="num drop">—</td>
+<td class="num real-o">294,041</td>
+<td class="num real-n">298,574</td>
+<td class="num net-o">+28.6%</td>
+<td class="num net-n">+29.1%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_THB</td>
+<td class="num">100</td>
+<td class="num held-o">14</td>
+<td class="num arrow">→</td>
+<td class="num held-real">14</td>
+<td class="num unreal-o">-7,455</td>
+<td class="num unreal-n">-7,455</td>
+<td class="num drop">—</td>
+<td class="num real-o">288,248</td>
+<td class="num real-n">292,398</td>
+<td class="num net-o">+28.1%</td>
+<td class="num net-n">+28.5%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_THB</td>
+<td class="num">120</td>
+<td class="num held-o">16</td>
+<td class="num arrow">→</td>
+<td class="num held-real">16</td>
+<td class="num unreal-o">-7,375</td>
+<td class="num unreal-n">-7,375</td>
+<td class="num drop">—</td>
+<td class="num real-o">276,903</td>
+<td class="num real-n">279,991</td>
+<td class="num net-o">+26.9%</td>
+<td class="num net-n">+27.3%</td>
+</tr>
+<tr class="same grouptop">
+<td class="pair">BTC_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">11</td>
+<td class="num arrow">→</td>
+<td class="num held-real">11</td>
+<td class="num unreal-o">-987</td>
+<td class="num unreal-n">-987</td>
+<td class="num drop">—</td>
+<td class="num real-o">11,296</td>
+<td class="num real-n">11,580</td>
+<td class="num net-o">+32.6%</td>
+<td class="num net-n">+33.5%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">17</td>
+<td class="num arrow">→</td>
+<td class="num held-real">17</td>
+<td class="num unreal-o">-966</td>
+<td class="num unreal-n">-966</td>
+<td class="num drop">—</td>
+<td class="num real-o">10,598</td>
+<td class="num real-n">10,753</td>
+<td class="num net-o">+30.5%</td>
+<td class="num net-n">+31.0%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">22</td>
+<td class="num arrow">→</td>
+<td class="num held-real">22</td>
+<td class="num unreal-o">-957</td>
+<td class="num unreal-n">-957</td>
+<td class="num drop">—</td>
+<td class="num real-o">9,891</td>
+<td class="num real-n">9,997</td>
+<td class="num net-o">+28.3%</td>
+<td class="num net-n">+28.6%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">27</td>
+<td class="num arrow">→</td>
+<td class="num held-real">27</td>
+<td class="num unreal-o">-951</td>
+<td class="num unreal-n">-951</td>
+<td class="num drop">—</td>
+<td class="num real-o">9,216</td>
+<td class="num real-n">9,297</td>
+<td class="num net-o">+26.2%</td>
+<td class="num net-n">+26.4%</td>
+</tr>
+<tr class="same">
+<td class="pair">BTC_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">33</td>
+<td class="num arrow">→</td>
+<td class="num held-real">33</td>
+<td class="num unreal-o">-947</td>
+<td class="num unreal-n">-947</td>
+<td class="num drop">—</td>
+<td class="num real-o">8,502</td>
+<td class="num real-n">8,558</td>
+<td class="num net-o">+23.9%</td>
+<td class="num net-n">+24.1%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">DOGE_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">486,150</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">363,507</td>
+<td class="num real-n">401,950</td>
+<td class="num net-o">+85.0%</td>
+<td class="num net-n">+40.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">324,100</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">376,243</td>
+<td class="num real-n">398,173</td>
+<td class="num net-o">+70.0%</td>
+<td class="num net-n">+39.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">243,075</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">389,937</td>
+<td class="num real-n">410,926</td>
+<td class="num net-o">+63.3%</td>
+<td class="num net-n">+41.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">194,460</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">385,413</td>
+<td class="num real-n">402,987</td>
+<td class="num net-o">+58.0%</td>
+<td class="num net-n">+40.3%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">162,050</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">378,912</td>
+<td class="num real-n">393,143</td>
+<td class="num net-o">+54.1%</td>
+<td class="num net-n">+39.3%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">DOGE_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">13,582</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">5,089</td>
+<td class="num real-n">5,641</td>
+<td class="num net-o">+59.1%</td>
+<td class="num net-n">+17.9%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">9,055</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">5,005</td>
+<td class="num real-n">5,348</td>
+<td class="num net-o">+44.5%</td>
+<td class="num net-n">+16.9%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">6,791</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,629</td>
+<td class="num real-n">4,844</td>
+<td class="num net-o">+36.1%</td>
+<td class="num net-n">+15.3%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">5,433</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,210</td>
+<td class="num real-n">4,362</td>
+<td class="num net-o">+30.5%</td>
+<td class="num net-n">+13.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">4,527</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,022</td>
+<td class="num real-n">4,130</td>
+<td class="num net-o">+27.1%</td>
+<td class="num net-n">+13.1%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">ETH_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">45,266</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">139,413</td>
+<td class="num real-n">145,096</td>
+<td class="num net-o">+18.5%</td>
+<td class="num net-n">+14.5%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">30,177</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">127,937</td>
+<td class="num real-n">131,086</td>
+<td class="num net-o">+15.8%</td>
+<td class="num net-n">+13.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">22,633</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">129,223</td>
+<td class="num real-n">131,610</td>
+<td class="num net-o">+15.2%</td>
+<td class="num net-n">+13.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">18,106</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">118,844</td>
+<td class="num real-n">120,645</td>
+<td class="num net-o">+13.7%</td>
+<td class="num net-n">+12.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">15,089</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">116,574</td>
+<td class="num real-n">118,012</td>
+<td class="num net-o">+13.2%</td>
+<td class="num net-n">+11.8%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">ETH_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,178</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,850</td>
+<td class="num real-n">5,060</td>
+<td class="num net-o">+19.1%</td>
+<td class="num net-n">+16.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">785</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,417</td>
+<td class="num real-n">4,555</td>
+<td class="num net-o">+16.5%</td>
+<td class="num net-n">+14.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">589</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,019</td>
+<td class="num real-n">4,102</td>
+<td class="num net-o">+14.6%</td>
+<td class="num net-n">+13.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">471</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,685</td>
+<td class="num real-n">3,750</td>
+<td class="num net-o">+13.2%</td>
+<td class="num net-n">+11.9%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">393</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,349</td>
+<td class="num real-n">3,403</td>
+<td class="num net-o">+11.8%</td>
+<td class="num net-n">+10.8%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">SOL_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">43,628</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,013</td>
+<td class="num real-n">4,228</td>
+<td class="num net-o">+150.8%</td>
+<td class="num net-n">+13.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">29,085</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,802</td>
+<td class="num real-n">3,904</td>
+<td class="num net-o">+104.1%</td>
+<td class="num net-n">+12.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">21,814</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,710</td>
+<td class="num real-n">3,791</td>
+<td class="num net-o">+80.8%</td>
+<td class="num net-n">+12.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">17,451</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,671</td>
+<td class="num real-n">3,727</td>
+<td class="num net-o">+66.8%</td>
+<td class="num net-n">+11.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">14,543</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,591</td>
+<td class="num real-n">3,632</td>
+<td class="num net-o">+57.4%</td>
+<td class="num net-n">+11.5%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">TRX_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">320</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">6,000</td>
+<td class="num real-n">6,346</td>
+<td class="num net-o">+20.0%</td>
+<td class="num net-n">+20.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">214</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">5,574</td>
+<td class="num real-n">5,748</td>
+<td class="num net-o">+18.3%</td>
+<td class="num net-n">+18.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">160</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">5,179</td>
+<td class="num real-n">5,301</td>
+<td class="num net-o">+16.9%</td>
+<td class="num net-n">+16.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">128</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,713</td>
+<td class="num real-n">4,799</td>
+<td class="num net-o">+15.3%</td>
+<td class="num net-n">+15.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">107</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,303</td>
+<td class="num real-n">4,364</td>
+<td class="num net-o">+14.0%</td>
+<td class="num net-n">+13.8%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">XRP_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">28,491</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">316,489</td>
+<td class="num real-n">341,911</td>
+<td class="num net-o">+34.5%</td>
+<td class="num net-n">+34.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">18,994</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">295,381</td>
+<td class="num real-n">313,905</td>
+<td class="num net-o">+31.4%</td>
+<td class="num net-n">+31.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">14,246</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">296,061</td>
+<td class="num real-n">308,070</td>
+<td class="num net-o">+31.0%</td>
+<td class="num net-n">+30.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">11,396</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">283,947</td>
+<td class="num real-n">293,402</td>
+<td class="num net-o">+29.5%</td>
+<td class="num net-n">+29.3%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">9,497</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">273,445</td>
+<td class="num real-n">280,788</td>
+<td class="num net-o">+28.3%</td>
+<td class="num net-n">+28.1%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">XRP_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">700</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">8,127</td>
+<td class="num real-n">8,910</td>
+<td class="num net-o">+27.9%</td>
+<td class="num net-n">+28.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">467</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">7,874</td>
+<td class="num real-n">8,333</td>
+<td class="num net-o">+26.4%</td>
+<td class="num net-n">+26.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">350</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">7,638</td>
+<td class="num real-n">7,965</td>
+<td class="num net-o">+25.3%</td>
+<td class="num net-n">+25.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">280</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">7,025</td>
+<td class="num real-n">7,258</td>
+<td class="num net-o">+23.1%</td>
+<td class="num net-n">+23.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">233</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">6,727</td>
+<td class="num real-n">6,900</td>
+<td class="num net-o">+22.0%</td>
+<td class="num net-n">+21.8%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section">
+<h2>Price Range -50/+50</h2>
+<table>
+<thead>
+<tr>
+<th rowspan="2">Pair</th><th rowspan="2">Grid</th>
+<th colspan="3">ไม้ค้าง (held)</th>
+<th colspan="3">Unrealized</th>
+<th colspan="2">Realized</th>
+<th colspan="2">Net PnL %</th>
+</tr>
+<tr>
+<th class="sub">v2</th><th class="sub"></th><th class="sub">v3</th>
+<th class="sub">v2</th><th class="sub">v3</th><th class="sub">เปลี่ยน</th>
+<th class="sub">v2</th><th class="sub">v3</th>
+<th class="sub">v2</th><th class="sub">v3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="changed grouptop">
+<td class="pair">BNB_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">234,025</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">69,152</td>
+<td class="num real-n">70,167</td>
+<td class="num net-o">+30.3%</td>
+<td class="num net-n">+7.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">156,017</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">77,490</td>
+<td class="num real-n">77,878</td>
+<td class="num net-o">+23.4%</td>
+<td class="num net-n">+7.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">117,013</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">80,579</td>
+<td class="num real-n">80,763</td>
+<td class="num net-o">+19.8%</td>
+<td class="num net-n">+8.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">93,610</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">81,611</td>
+<td class="num real-n">81,708</td>
+<td class="num net-o">+17.5%</td>
+<td class="num net-n">+8.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">78,008</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">79,066</td>
+<td class="num real-n">79,120</td>
+<td class="num net-o">+15.7%</td>
+<td class="num net-n">+7.9%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">BNB_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">6,406</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,917</td>
+<td class="num real-n">1,939</td>
+<td class="num net-o">+26.3%</td>
+<td class="num net-n">+6.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">4,270</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,769</td>
+<td class="num real-n">1,781</td>
+<td class="num net-o">+19.1%</td>
+<td class="num net-n">+5.6%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">3,203</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,562</td>
+<td class="num real-n">1,568</td>
+<td class="num net-o">+15.1%</td>
+<td class="num net-n">+5.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">2,562</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,418</td>
+<td class="num real-n">1,422</td>
+<td class="num net-o">+12.6%</td>
+<td class="num net-n">+4.5%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BNB_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">2,135</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,238</td>
+<td class="num real-n">1,241</td>
+<td class="num net-o">+10.7%</td>
+<td class="num net-n">+3.9%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">BTC_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">4,973</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">245,410</td>
+<td class="num real-n">250,149</td>
+<td class="num net-o">+25.0%</td>
+<td class="num net-n">+25.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">3,316</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">248,128</td>
+<td class="num real-n">251,705</td>
+<td class="num net-o">+25.1%</td>
+<td class="num net-n">+25.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">2,487</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">244,454</td>
+<td class="num real-n">247,277</td>
+<td class="num net-o">+24.7%</td>
+<td class="num net-n">+24.7%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,989</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">234,446</td>
+<td class="num real-n">236,933</td>
+<td class="num net-o">+23.6%</td>
+<td class="num net-n">+23.7%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,658</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">224,846</td>
+<td class="num real-n">226,580</td>
+<td class="num net-o">+22.6%</td>
+<td class="num net-n">+22.7%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">BTC_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">50</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">8,671</td>
+<td class="num real-n">8,938</td>
+<td class="num net-o">+27.6%</td>
+<td class="num net-n">+28.3%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">33</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">7,786</td>
+<td class="num real-n">7,959</td>
+<td class="num net-o">+24.8%</td>
+<td class="num net-n">+25.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">25</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">7,314</td>
+<td class="num real-n">7,431</td>
+<td class="num net-o">+23.2%</td>
+<td class="num net-n">+23.5%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">20</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">6,658</td>
+<td class="num real-n">6,746</td>
+<td class="num net-o">+21.1%</td>
+<td class="num net-n">+21.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">BTC_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">17</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">5,869</td>
+<td class="num real-n">5,931</td>
+<td class="num net-o">+18.6%</td>
+<td class="num net-n">+18.8%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">DOGE_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">656,534</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">40,159</td>
+<td class="num real-n">52,878</td>
+<td class="num net-o">+69.7%</td>
+<td class="num net-n">+5.3%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">437,689</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">39,123</td>
+<td class="num real-n">48,139</td>
+<td class="num net-o">+47.7%</td>
+<td class="num net-n">+4.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">328,267</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">38,192</td>
+<td class="num real-n">44,369</td>
+<td class="num net-o">+36.6%</td>
+<td class="num net-n">+4.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">262,614</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">38,242</td>
+<td class="num real-n">42,717</td>
+<td class="num net-o">+30.1%</td>
+<td class="num net-n">+4.3%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">218,845</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">35,436</td>
+<td class="num real-n">38,813</td>
+<td class="num net-o">+25.4%</td>
+<td class="num net-n">+3.9%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">DOGE_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">18,373</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,095</td>
+<td class="num real-n">1,274</td>
+<td class="num net-o">+61.6%</td>
+<td class="num net-n">+4.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">12,249</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">975</td>
+<td class="num real-n">1,096</td>
+<td class="num net-o">+41.9%</td>
+<td class="num net-n">+3.5%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">9,186</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">877</td>
+<td class="num real-n">955</td>
+<td class="num net-o">+31.9%</td>
+<td class="num net-n">+3.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">7,349</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">793</td>
+<td class="num real-n">850</td>
+<td class="num net-o">+25.8%</td>
+<td class="num net-n">+2.7%</td>
+</tr>
+<tr class="changed">
+<td class="pair">DOGE_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">6,124</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">736</td>
+<td class="num real-n">782</td>
+<td class="num net-o">+21.7%</td>
+<td class="num net-n">+2.5%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">ETH_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">68,688</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">84,992</td>
+<td class="num real-n">95,045</td>
+<td class="num net-o">+15.4%</td>
+<td class="num net-n">+9.5%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">45,792</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">76,635</td>
+<td class="num real-n">81,749</td>
+<td class="num net-o">+12.2%</td>
+<td class="num net-n">+8.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">34,344</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">77,525</td>
+<td class="num real-n">80,863</td>
+<td class="num net-o">+11.2%</td>
+<td class="num net-n">+8.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">27,475</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">73,357</td>
+<td class="num real-n">76,249</td>
+<td class="num net-o">+10.1%</td>
+<td class="num net-n">+7.6%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">22,896</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">67,501</td>
+<td class="num real-n">69,669</td>
+<td class="num net-o">+9.0%</td>
+<td class="num net-n">+7.0%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">ETH_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,834</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,414</td>
+<td class="num real-n">2,650</td>
+<td class="num net-o">+13.4%</td>
+<td class="num net-n">+8.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,223</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,168</td>
+<td class="num real-n">2,328</td>
+<td class="num net-o">+10.7%</td>
+<td class="num net-n">+7.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">917</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,969</td>
+<td class="num real-n">2,075</td>
+<td class="num net-o">+9.1%</td>
+<td class="num net-n">+6.6%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">734</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,753</td>
+<td class="num real-n">1,826</td>
+<td class="num net-o">+7.9%</td>
+<td class="num net-n">+5.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">ETH_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">611</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">1,584</td>
+<td class="num real-n">1,640</td>
+<td class="num net-o">+7.0%</td>
+<td class="num net-n">+5.2%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">SOL_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">58,434</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,246</td>
+<td class="num real-n">3,689</td>
+<td class="num net-o">+195.2%</td>
+<td class="num net-n">+11.7%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">38,956</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,056</td>
+<td class="num real-n">3,369</td>
+<td class="num net-o">+133.0%</td>
+<td class="num net-n">+10.7%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">29,217</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,967</td>
+<td class="num real-n">3,182</td>
+<td class="num net-o">+101.9%</td>
+<td class="num net-n">+10.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">23,374</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,685</td>
+<td class="num real-n">2,848</td>
+<td class="num net-o">+82.5%</td>
+<td class="num net-n">+9.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">SOL_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">19,478</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,491</td>
+<td class="num real-n">2,615</td>
+<td class="num net-o">+69.5%</td>
+<td class="num net-n">+8.3%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">TRX_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">690</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,980</td>
+<td class="num real-n">4,111</td>
+<td class="num net-o">+14.8%</td>
+<td class="num net-n">+13.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">460</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,652</td>
+<td class="num real-n">3,720</td>
+<td class="num net-o">+13.0%</td>
+<td class="num net-n">+11.8%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">345</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,384</td>
+<td class="num real-n">3,434</td>
+<td class="num net-o">+11.8%</td>
+<td class="num net-n">+10.9%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">276</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,998</td>
+<td class="num real-n">3,038</td>
+<td class="num net-o">+10.4%</td>
+<td class="num net-n">+9.6%</td>
+</tr>
+<tr class="changed">
+<td class="pair">TRX_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">230</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">2,769</td>
+<td class="num real-n">2,799</td>
+<td class="num net-o">+9.5%</td>
+<td class="num net-n">+8.9%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">XRP_THB</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">46,321</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">119,994</td>
+<td class="num real-n">124,382</td>
+<td class="num net-o">+16.6%</td>
+<td class="num net-n">+12.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">30,881</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">117,917</td>
+<td class="num real-n">121,616</td>
+<td class="num net-o">+14.9%</td>
+<td class="num net-n">+12.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">23,161</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">110,055</td>
+<td class="num real-n">113,908</td>
+<td class="num net-o">+13.3%</td>
+<td class="num net-n">+11.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">18,529</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">108,389</td>
+<td class="num real-n">111,599</td>
+<td class="num net-o">+12.7%</td>
+<td class="num net-n">+11.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_THB</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">15,440</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">98,207</td>
+<td class="num real-n">100,028</td>
+<td class="num net-o">+11.4%</td>
+<td class="num net-n">+10.0%</td>
+</tr>
+<tr class="changed grouptop">
+<td class="pair">XRP_USDT</td>
+<td class="num">40</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">1,197</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,814</td>
+<td class="num real-n">5,112</td>
+<td class="num net-o">+19.0%</td>
+<td class="num net-n">+16.2%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">60</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">798</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,705</td>
+<td class="num real-n">4,876</td>
+<td class="num net-o">+17.4%</td>
+<td class="num net-n">+15.4%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">80</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">598</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,327</td>
+<td class="num real-n">4,444</td>
+<td class="num net-o">+15.6%</td>
+<td class="num net-n">+14.1%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">100</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">479</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">4,017</td>
+<td class="num real-n">4,102</td>
+<td class="num net-o">+14.2%</td>
+<td class="num net-n">+13.0%</td>
+</tr>
+<tr class="changed">
+<td class="pair">XRP_USDT</td>
+<td class="num">120</td>
+<td class="num held-o">1</td>
+<td class="num arrow">→</td>
+<td class="num held-n">0</td>
+<td class="num unreal-o">399</td>
+<td class="num unreal-n">0</td>
+<td class="num drop">-100%</td>
+<td class="num real-o">3,644</td>
+<td class="num real-n">3,710</td>
+<td class="num net-o">+12.8%</td>
+<td class="num net-n">+11.7%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+<b>อ่านผลยังไง:</b> v3 เพิ่ม sell target เหนือ grid_max 1 ช่อง → เมื่อราคา<b>พุ่งทะลุเพดาน</b> ไม้ชั้นบนสุดที่ v2 เคยค้างไว้จะถูก<b class="hl">ขายออก</b> → held=0, unrealized=0<br>
+<b>กรณี v3 ยังค้าง (เลขเหลือง):</b> เฉพาะ <b>BTC</b> ที่ราคาปลายปียัง<b>อยู่ในกรอบ grid</b> (ไม่ได้ทะลุเพดาน) — เป็นไม้ค้างกลางกริดตามกลไกจริง (ติดดอย) ไม่ใช่บั๊ก unrealized เป็นลบเล็กน้อย สมจริง<br>
+<b class="warn">net% v3 ต่ำกว่า v2 เป็นเรื่องถูกต้อง:</b> v2 พองเพราะตีมูลค่าไม้ค้างที่ราคา peak ปลายปี (กำไรบนกระดาษที่ยังไม่ได้ขาย) ส่วน v3 สะท้อนกำไรที่<b class="hl">ขายจริง</b>ตอนทะลุเพดาน เหรียญที่พุ่งแรง (DOGE, SOL, BNB) จึงเห็น net ลดเยอะสุด<br>
+<b>หมายเหตุ:</b> เทียบเฉพาะปี 2021 (v3 มีเฉพาะปีนี้) · fee 0.125% · ref_price ของเหรียญราคาต่ำ (DOGE/XRP) อาจโชว์ปัดเป็น 0 เป็นบั๊กแสดงผล ไม่กระทบคำนวณ
+</div>
+</body>
+</html>
